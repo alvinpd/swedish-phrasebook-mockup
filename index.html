@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swedish phrasebook mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717)}
+/* Fixed palette, after Swedish road signs: blue boards, white text, yellow for help */
+.phone{--blue:#0a4a86;--ink:#10263b;--soft:#51667a;--line:#cfdae4;--bg:#f1f5f8;--yellow:#ffcd1c;
+  position:relative;display:flex;flex-direction:column;width:100%;max-width:390px;height:650px;box-sizing:border-box;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  font:400 17px/1.4 Overpass,system-ui,sans-serif;color-scheme:light}
+.phone *{box-sizing:border-box}
+.phone button,.phone input{font:inherit;color:inherit}
+.phone button{cursor:pointer;border:0;background:none;text-align:left}
+.phone :focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.phone h1:focus{outline:none}
+main{flex:1;overflow-y:auto;padding:20px 18px}
+h1{font-size:27px;line-height:1.15;font-weight:800;margin:0 0 16px;text-wrap:balance}
+p{margin:0}
+.soft{color:var(--soft)}
+.phone .back{padding:10px 12px 10px 0;margin:-10px 0 4px;font-weight:600;color:var(--blue)}
+.search{width:100%;height:50px;padding:0 14px;margin-bottom:16px;background:#fff;border:1.5px solid #8296a8;border-radius:10px}
+.list{display:grid;gap:10px}
+.phone .place{display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:0 18px;background:var(--blue);color:#fff;border-radius:12px;font-size:21px;font-weight:600}
+.place span{min-width:0;padding:10px 0;overflow-wrap:anywhere;line-height:1.2}
+.place svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phone .row{display:block;width:100%;min-height:60px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;font-weight:600}
+.row span{display:block;font-weight:400;color:var(--soft)}
+.sv{font-size:31px;line-height:1.2;font-weight:800;color:var(--blue);margin:8px 0;text-wrap:balance}
+.say{font-size:18px;color:var(--soft)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.phone .btn{min-height:52px;padding:8px 12px;text-align:center;font-weight:600;background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:10px}
+.phone .btn.main{background:var(--blue);color:#fff}
+.wide{width:100%}
+.hear{border-top:1px solid var(--line);padding-top:16px}
+.hear b{display:block;font-size:19px;margin-top:4px}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid var(--line)}
+.phone nav button{min-height:48px;text-align:center;font-weight:600;border-radius:10px}
+nav button[aria-current=page]{color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.phone nav .help{background:var(--yellow);color:#1d1a00}
+.show{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:22px;background:var(--blue);color:#fff;overflow:auto}
+.show div{flex:1;display:flex;flex-direction:column;justify-content:center;border:3px solid #fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.show strong{font-size:44px;line-height:1.12;font-weight:800;overflow-wrap:break-word}
+.show p{margin-top:18px;font-size:18px}
+.phone .show .btn{border-color:#fff}
+.field{display:block;margin-bottom:14px;font-weight:600}
+.field small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+.field .search{margin:6px 0 0}
+.gap{margin-bottom:10px}
+.phone .mine{font-size:14px;font-weight:600;color:var(--blue)}
+.swap{clear:both;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.swap p{width:100%}
+.phone .chip{min-height:44px;padding:6px 14px;background:#fff;border:1.5px solid #8296a8;border-radius:22px;font-weight:600}
+.phone .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.phone .link{min-height:44px;padding:0;color:var(--blue);font-size:16px;text-decoration:underline}
+.phone .demo{display:block;margin-top:16px}
+.toast{position:absolute;left:14px;right:14px;bottom:82px;z-index:3;padding:12px 14px;background:var(--ink);color:#fff;border-radius:10px;font-size:16px}
+.toast:empty{display:none}
+/* Moa */
+.moa{float:right;width:88px;height:88px;margin:0 0 6px 10px;pointer-events:none}
+.moa canvas{display:block;width:88px;height:88px}
+.moa+h1{padding-top:28px}
+.moa~.search,.moa~.acts,.moa~.hear,.moa~.btn{clear:both}
+.moa~.btn{display:block}
+.moa-say{display:flex;align-items:center;gap:10px;margin:12px 0}
+.moa-say .moa{flex:none;margin:0}
+.moa-say p{position:relative;min-width:0;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:16px}
+.moa-say p::before{content:"";position:absolute;left:-6px;top:calc(50% - 5px);width:10px;height:10px;background:#fff;border:solid var(--line);border-width:0 0 1px 1px;transform:rotate(45deg)}
+.phone .moa-toggle{display:block;margin-top:16px}
+.sv{overflow-wrap:anywhere;hyphens:auto}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <main id="main"></main>
+  <nav aria-label="Main">
+    <button data-tab="home">Phrases</button>
+    <button data-tab="saved">Saved</button>
+    <button data-tab="help" class="help">Help me</button>
+  </nav>
+  <div id="show"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+// English | Swedish | sounds like | reply you may hear | its meaning
+const raw = {
+Work:{
+'Asking for help':`I have a question.|Jag har en fråga.|yah hahr en FROH-gah|Ja, vad undrar du?|Yes, what are you wondering?
+Can you show me?|Kan du visa mig?|kahn doo VEE-sah may|Ja, kom så visar jag.|Yes, come and I'll show you.
+I don't understand.|Jag förstår inte.|yah fur-SHTOHR IN-teh|Ska jag förklara igen?|Shall I explain again?
+What does this mean?|Vad betyder det här?|vah beh-TEE-der deh hair|Vilket ord menar du?|Which word do you mean?
+I'm finished.|Jag är klar.|yah air klahr|Bra jobbat!|Good work!`,
+'Breaks and sick days':`I'm taking a break now.|Jag tar rast nu.|yah tahr rahst noo|Okej, vi ses sen.|Okay, see you later.
+I'm sick today.|Jag är sjuk idag.|yah air hwook ee-DAHG|Okej, krya på dig!|Okay, get well soon!
+I'm running late.|Jag är försenad.|yah air fur-SHAY-nad|När är du här?|When will you be here?
+When do we start?|När börjar vi?|nair BUR-yar vee|Vi börjar klockan åtta.|We start at eight.
+See you tomorrow!|Vi ses imorgon!|vee sayss ee-MOR-on|Ja, ha det bra!|Yes, take care!`},
+Shops:{
+'Finding things':`Where can I find milk?|Var hittar jag mjölk?|vahr HIT-ar yah myulk|Längst in till vänster.|At the far end, on the left.
+Do you have this in a bigger size?|Har du den här i en större storlek?|hahr doo den hair ee en STUR-eh STOOR-lake|Jag ska kolla.|I'll check.
+How much does it cost?|Hur mycket kostar det?|hoor MICK-eh KOS-tar deh|Det kostar hundra kronor.|It costs 100 kronor.
+Can I try this on?|Kan jag prova den här?|kahn yah PROO-vah den hair|Provrummet är där borta.|The fitting room is over there.
+I'm just looking.|Jag tittar bara.|yah TIT-ar BAH-rah|Säg till om du behöver hjälp.|Let me know if you need help.`,
+'Paying':`Can I pay by card?|Kan jag betala med kort?|kahn yah beh-TAH-lah may koort|Vill du ha kvittot?|Do you want the receipt?
+Can I have a bag?|Kan jag få en påse?|kahn yah foh en POH-seh|Den kostar sju kronor.|It costs seven kronor.
+Can I have the receipt, please?|Kan jag få kvittot, tack?|kahn yah foh KVIT-ot tack|Varsågod.|Here you go.
+I'd like to return this.|Jag vill lämna tillbaka den här.|yah vill LEM-nah til-BAH-kah den hair|Har du kvittot kvar?|Do you still have the receipt?
+No thanks, that's all.|Nej tack, det var allt.|nay tack deh vahr allt|Ha en bra dag!|Have a good day!`},
+School:{
+'Drop-off and pick-up':`I'm here to pick up my son.|Jag ska hämta min son.|yah skah HEM-tah min sohn|Han är ute på gården.|He's outside in the yard.
+I'm here to pick up my daughter.|Jag ska hämta min dotter.|yah skah HEM-tah min DOT-er|Hon kommer strax.|She'll be here shortly.
+How has the day been?|Hur har dagen varit?|hoor hahr DAH-gen VAH-rit|Det har gått bra.|It has gone well.
+My friend is picking up today.|Min vän hämtar idag.|min ven HEM-tar ee-DAHG|Vad heter din vän?|What's your friend's name?
+What should we bring tomorrow?|Vad ska vi ta med imorgon?|vah skah vee tah may ee-MOR-on|Regnkläder och matsäck.|Rain clothes and a packed lunch.`,
+'Calling the school':`My child is sick today.|Mitt barn är sjukt idag.|mit bahrn air hwookt ee-DAHG|Vad heter barnet?|What's the child's name?
+My child has a fever.|Mitt barn har feber.|mit bahrn hahr FAY-ber|Okej, krya på!|Okay, get well soon!
+My child is coming back tomorrow.|Mitt barn kommer tillbaka imorgon.|mit bahrn KOM-er til-BAH-kah ee-MOR-on|Tack, då vet vi.|Thanks, now we know.
+We have a dentist appointment.|Vi har en tandläkartid.|vee hahr en TAHND-leh-kar-teed|Vilken tid?|What time?
+Can I talk to the teacher?|Kan jag få prata med läraren?|kahn yah foh PRAH-tah may LAIR-ar-en|Ett ögonblick.|One moment.`},
+Restaurant:{
+'Ordering':`A table for two, please.|Ett bord för två, tack.|ett boord fur tvoh tack|Har ni bokat?|Have you booked?
+Can we see the menu?|Kan vi få se menyn?|kahn vee foh say meh-NEEN|Ja, här är den.|Yes, here it is.
+I'll have this one, please.|Jag tar den här, tack.|yah tahr den hair tack|Något att dricka?|Anything to drink?
+A glass of water, please.|Ett glas vatten, tack.|ett glahss VAT-en tack|Med eller utan is?|With or without ice?
+Can we have the bill?|Kan vi få notan?|kahn vee foh NOO-tan|Vill ni betala tillsammans?|Do you want to pay together?`,
+'Allergies and food choices':`I'm allergic to nuts.|Jag är allergisk mot nötter.|yah air ah-LEHR-gisk moot NUT-er|Jag ska fråga köket.|I'll ask the kitchen.
+Does this contain milk?|Innehåller det här mjölk?|IN-eh-hol-er deh hair myulk|Ja, det gör det.|Yes, it does.
+I don't eat pork.|Jag äter inte fläsk.|yah EH-ter IN-teh flesk|Vi har kyckling också.|We have chicken too.
+Do you have anything vegetarian?|Har ni något vegetariskt?|hahr nee NOH-got veh-geh-TAH-riskt|Ja, vi har en soppa.|Yes, we have a soup.
+Without onion, please.|Utan lök, tack.|OO-tan luhk tack|Inga problem.|No problem.`},
+Travel:{
+'Bus and train':`Does this bus go to the station?|Går den här bussen till stationen?|gohr den hair BUSS-en till sta-HWOO-nen|Ja, hoppa på.|Yes, hop on.
+Where do I buy a ticket?|Var köper jag en biljett?|vahr SHUR-per yah en bil-YET|I appen eller i automaten.|In the app or at the machine.
+Which platform does the train leave from?|Vilket spår går tåget från?|VIL-ket spohr gohr TOH-get frohn|Spår tre.|Platform three.
+Is the train late?|Är tåget försenat?|air TOH-get fur-SHAY-nat|Ja, tio minuter.|Yes, ten minutes.
+Where should I get off?|Var ska jag gå av?|vahr skah yah goh ahv|Nästa hållplats.|The next stop.`,
+'Finding your way':`Where is the toilet?|Var är toaletten?|vahr air too-ah-LET-en|Till höger.|To the right.
+I'm lost.|Jag har gått vilse.|yah hahr got VIL-seh|Vart ska du?|Where are you going?
+Is it far?|Är det långt?|air deh longt|Nej, fem minuter.|No, five minutes.
+Can you show me on the map?|Kan du visa på kartan?|kahn doo VEE-sah poh KAHR-tan|Ja, vi är här.|Yes, we are here.
+I have a booking.|Jag har en bokning.|yah hahr en BOOK-ning|Vad heter du?|What's your name?`}};
+const helpRaw = `Can you say that again, slowly?|Kan du säga det igen, långsamt?|kahn doo SAY-ah deh ee-YEN LONG-samt
+I only speak a little Swedish.|Jag pratar bara lite svenska.|yah PRAH-tar BAH-rah LEE-teh SVEN-skah
+Do you speak English?|Pratar du engelska?|PRAH-tar doo ENG-el-skah
+Can you write it down?|Kan du skriva ner det?|kahn doo SKREE-vah nair deh
+One moment, please.|Ett ögonblick, tack.|ett UH-gon-blick tack`;
+const icons = {
+Work:'<path d="M3 8h18v12H3zM9 8V4h6v4M3 13h18"/>',
+Shops:'<path d="M5 8h14l1 13H4zM8 8a4 4 0 0 1 8 0"/>',
+School:'<path d="M12 4l10 5-10 5L2 9zM6 11v6q6 4 12 0v-6"/>',
+Restaurant:'<path d="M6 3v18M3 3v6q3 3 6 0V3M18 21V3q-5 4-4 11h4"/>',
+Travel:'<path d="M5 4h14v13H5zM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01"/>'};
+
+const phrases = [];
+const parse = (text, place, sit) => text.split('\n').forEach(l => {
+  const [en, sv, say, hear, hearEn] = l.split('|');
+  phrases.push({id: phrases.length, en, sv, say, hear, hearEn, place, sit});
+});
+for (const p in raw) for (const s in raw[p]) parse(raw[p][s], p, s);
+parse(helpRaw, 'Help', '');
+// Added after the first version; parsed last so already saved phrase ids stay valid
+const more = {
+Work:{
+'Talking to colleagues':`Good morning!|God morgon!|goo MOR-on|God morgon! Läget?|Good morning! How's it going?
+How was your weekend?|Hur var din helg?|hoor vahr din hely|Den var lugn och skön.|It was calm and nice.
+Shall we have a coffee break?|Ska vi fika?|skah vee FEE-kah|Ja, gärna!|Yes, I'd love to!
+Do you need help?|Behöver du hjälp?|beh-HUR-ver doo yelp|Ja, tack!|Yes, please!
+Thanks for your help.|Tack för hjälpen.|tack fur YEL-pen|Ingen orsak.|You're welcome.`,
+'Problems and safety':`It doesn't work.|Det fungerar inte.|deh fung-GAY-rar IN-teh|Har du startat om den?|Have you restarted it?
+I made a mistake.|Jag gjorde fel.|yah YOOR-deh fayl|Det gör inget.|That's okay.
+Is this safe?|Är det här säkert?|air deh hair SEH-kert|Ja, men använd handskar.|Yes, but wear gloves.
+I've hurt myself.|Jag har skadat mig.|yah hahr SKAH-dat may|Var gör det ont?|Where does it hurt?
+Who should I talk to?|Vem ska jag prata med?|vem skah yah PRAH-tah may|Prata med chefen.|Talk to the manager.`},
+Shops:{
+'Food shopping':`Is this on offer?|Är det här på extrapris?|air deh hair poh EX-trah-prees|Ja, två för trettio.|Yes, two for thirty.
+Do you have fresh bread?|Har ni färskt bröd?|hahr nee fairsht brurd|Ja, det ligger där borta.|Yes, it's over there.
+A little more, please.|Lite mer, tack.|LEE-teh mayr tack|Blir det bra så?|Is that enough?
+Is there sugar in this?|Är det socker i den här?|air deh SOCK-er ee den hair|Nej, den är sockerfri.|No, it's sugar-free.
+Can you help me?|Kan du hjälpa mig?|kahn doo YEL-pah may|Javisst, vad gäller det?|Of course, what is it about?`,
+'At the pharmacy':`I have a prescription.|Jag har ett recept.|yah hahr ett reh-SEPT|Har du legitimation?|Do you have ID?
+Do you have something for a cough?|Har du något mot hosta?|hahr doo NOH-got moot HOOS-tah|Är det torrhosta?|Is it a dry cough?
+Do you have something for a headache?|Har du något mot huvudvärk?|hahr doo NOH-got moot HOO-vud-vairk|Hur länge har du haft ont?|How long have you been in pain?
+How often should I take it?|Hur ofta ska jag ta den?|hoor OF-tah skah yah tah den|Det står på förpackningen.|It says on the package.
+Is it suitable for children?|Passar den för barn?|PAS-ar den fur bahrn|Hur gammalt är barnet?|How old is the child?`},
+School:{
+'Parent-teacher meeting':`How is it going at school?|Hur går det i skolan?|hoor gohr deh ee SKOO-lan|Det går framåt.|It's moving forward.
+What does my child need to practise?|Vad behöver mitt barn öva på?|vah beh-HUR-ver mit bahrn UR-vah poh|Läsning, lite varje dag.|Reading, a little every day.
+Does my child have friends?|Har mitt barn kompisar?|hahr mit bahrn KOM-pis-ar|Ja, de leker varje dag.|Yes, they play every day.
+How can I help at home?|Hur kan jag hjälpa till hemma?|hoor kahn yah YEL-pah til HEM-ah|Läs tillsammans.|Read together.
+Can we have an interpreter?|Kan vi få en tolk?|kahn vee foh en tolk|Ja, vi bokar en.|Yes, we'll book one.`,
+'Playdates and parties':`Do you want to come to our place and play?|Vill ni komma hem till oss och leka?|vill nee KOM-ah hem til oss ock LAY-kah|Ja, gärna! När då?|Yes, we'd love to! When?
+When should I pick up?|När ska jag hämta?|nair skah yah HEM-tah|Klockan fem blir bra.|Five o'clock is good.
+Does your child have any allergies?|Har ditt barn någon allergi?|hahr dit bahrn NOH-gon ah-ler-SHEE|Nej, inga allergier.|No, no allergies.
+Thank you for the invitation.|Tack för inbjudan.|tack fur IN-byoo-dan|Vad roligt att ni kan komma!|How nice that you can come!
+Unfortunately, we can't come.|Vi kan tyvärr inte komma.|vee kahn tee-VAIR IN-teh KOM-ah|Vad synd! En annan gång.|What a pity! Another time.`},
+Restaurant:{
+'Booking a table':`I'd like to book a table.|Jag vill boka ett bord.|yah vill BOO-kah ett boord|För hur många?|For how many?
+For four people.|För fyra personer.|fur FEE-rah pair-SOO-ner|Vilken tid?|What time?
+At seven tonight.|Klockan sju ikväll.|KLOCK-an hwoo ee-KVEL|Det går bra.|That's fine.
+Do you have a high chair?|Har ni en barnstol?|hahr nee en BAHRN-stool|Ja, det ordnar vi.|Yes, we'll arrange that.
+I need to cancel.|Jag behöver avboka.|yah beh-HUR-ver AHV-boo-kah|Vilket namn?|What name?`,
+'At a café':`A coffee, please.|En kaffe, tack.|en KAF-eh tack|Vill du ha mjölk?|Do you want milk?
+A cinnamon bun, please.|En kanelbulle, tack.|en kah-NAYL-bul-eh tack|Något mer?|Anything else?
+To take away, please.|För att ta med, tack.|fur att tah may tack|Javisst.|Of course.
+Is this seat free?|Är det ledigt här?|air deh LAY-dit hair|Ja, varsågod.|Yes, go ahead.
+Is a refill included?|Ingår påtår?|IN-gohr POH-tohr|Ja, ta så mycket du vill.|Yes, have as much as you like.`},
+Travel:{
+'At the hotel':`I'd like to check in.|Jag vill checka in.|yah vill CHECK-ah in|Vilket namn är bokningen på?|What name is the booking under?
+When is breakfast?|När är det frukost?|nair air deh FROO-kost|Mellan sju och tio.|Between seven and ten.
+What is the wifi password?|Vad är lösenordet till wifi?|vah air LUR-sen-oor-det til WY-fy|Det står på nyckelkortet.|It's on the key card.
+The shower doesn't work.|Duschen fungerar inte.|DUSH-en fung-GAY-rar IN-teh|Vi skickar någon.|We'll send someone.
+When do we need to check out?|När måste vi checka ut?|nair MOSS-teh vee CHECK-ah oot|Senast klockan elva.|By eleven at the latest.`,
+'At the airport':`Where do I check in?|Var checkar jag in?|vahr CHECK-ar yah in|Vid disk fem.|At desk five.
+Where is gate twelve?|Var ligger gate tolv?|vahr LIG-er gate tolv|Rakt fram.|Straight ahead.
+Can I take this on board?|Får jag ta med den här ombord?|fohr yah tah may den hair om-BOORD|Nej, den måste checkas in.|No, it must be checked in.
+Is the flight delayed?|Är flyget försenat?|air FLEE-get fur-SHAY-nat|Ja, en timme.|Yes, one hour.
+My bag hasn't arrived.|Min väska har inte kommit.|min VES-kah hahr IN-teh KOM-it|Fyll i det här formuläret.|Fill in this form.`}};
+const add = set => { for (const p in set) for (const s in set[p]) { (raw[p] ??= {})[s] = set[p][s]; parse(set[p][s], p, s); } };
+add(more);
+delete raw.Shops['At the pharmacy']; // now under Health
+add({
+Health:{
+'Booking an appointment':`I'd like to book an appointment.|Jag vill boka en tid.|yah vill BOO-kah en teed|Vad gäller det?|What is it about?
+My child is ill.|Mitt barn är sjukt.|mit bahrn air hwookt|Hur gammalt är barnet?|How old is the child?
+Do you have a time today?|Har ni någon tid idag?|hahr nee NOH-gon teed ee-DAHG|Ja, klockan två.|Yes, at two o'clock.
+I need an interpreter.|Jag behöver en tolk.|yah beh-HUR-ver en tolk|Vilket språk?|Which language?
+I need to change my appointment.|Jag behöver ändra min tid.|yah beh-HUR-ver EN-drah min teed|Vilken dag passar?|Which day suits you?`,
+'At the doctor':`It hurts here.|Det gör ont här.|deh yur oont hair|Hur länge har det gjort ont?|How long has it hurt?
+I have a fever.|Jag har feber.|yah hahr FAY-ber|Hur hög är den?|How high is it?
+I've been ill for three days.|Jag har varit sjuk i tre dagar.|yah hahr VAH-rit hwook ee tray DAH-gar|Har du tagit någon medicin?|Have you taken any medicine?
+I'm allergic to penicillin.|Jag är allergisk mot penicillin.|yah air ah-LEHR-gisk moot pen-ih-sih-LEEN|Tack, jag skriver upp det.|Thanks, I'll make a note of it.
+Is it serious?|Är det allvarligt?|air deh AHL-var-lit|Nej, det är ingen fara.|No, it's nothing to worry about.
+Can you explain it simply?|Kan du förklara det enkelt?|kahn doo fur-KLAH-rah deh ENG-kelt|Ja, självklart.|Yes, of course.`,
+'At the pharmacy':`Do I need a prescription for this?|Behöver jag recept för den här?|beh-HUR-ver yah reh-SEPT fur den hair|Nej, den är receptfri.|No, you can buy it without one.
+Can I take this with other medicines?|Kan jag ta den med andra mediciner?|kahn yah tah den may AND-rah meh-dih-SEE-ner|Vilka mediciner tar du?|Which medicines do you take?
+Are there any side effects?|Finns det några biverkningar?|fins deh NOH-grah BEE-vairk-ning-ar|Du kan bli trött.|You may get tired.`},
+Gym:{
+'Joining the gym':`I'd like to become a member.|Jag vill bli medlem.|yah vill blee MAYD-lem|Har du legitimation?|Do you have ID?
+How much is it per month?|Vad kostar det per månad?|vah KOS-tar deh pair MOH-nad|Trehundra kronor.|300 kronor.
+Can I try it first?|Kan jag provträna först?|kahn yah PROOV-treh-nah fursht|Ja, första gången är gratis.|Yes, the first time is free.
+Where are the changing rooms?|Var är omklädningsrummen?|vahr air OM-kled-nings-rum-en|Ner för trappan.|Down the stairs.
+I want to cancel my membership.|Jag vill säga upp mitt medlemskap.|yah vill SAY-ah up mit MAYD-lem-skahp|Det är en månads uppsägningstid.|There is one month's notice.`,
+'Working out':`Are you using this?|Använder du den här?|AHN-ven-der doo den hair|Nej, ta den du.|No, you take it.
+How many sets do you have left?|Hur många set har du kvar?|hoor MONG-ah set hahr doo kvahr|Två till.|Two more.
+Can we take turns?|Kan vi turas om?|kahn vee TOO-ras om|Javisst!|Of course!
+How does this machine work?|Hur fungerar den här maskinen?|hoor fung-GAY-rar den hair mah-HWEE-nen|Jag kan visa dig.|I can show you.
+Can you spot me?|Kan du passa mig?|kahn doo PAS-ah may|Ja, säg till när du är redo.|Yes, tell me when you're ready.`}});
+icons.Health = '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>';
+icons.Gym = '<path d="M7 6v12M17 6v12M4 9v6M20 9v6M7 12h10"/>';
+const pin = '<path d="M12 21q-7-7-7-11a7 7 0 0 1 14 0q0 4-7 11zM12 10h.01"/>';
+let mine = []; // the user's own places: {id, name}
+const placeName = p => mine.find(m => m.id === p)?.name || p;
+
+const $ = id => document.getElementById(id);
+const main = $('main'), show = $('show'), toast = $('toast');
+const get = id => phrases.find(p => p.id === +id);
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+let saved = [], stack = [['home']], practice = 0, timer;
+// Storage can be blocked in an embedded page; saving then lasts until reload.
+try {
+  mine = JSON.parse(localStorage.getItem('sv-places')) || [];
+  phrases.push(...(JSON.parse(localStorage.getItem('sv-own')) || []));
+  saved = (JSON.parse(localStorage.getItem('sv-saved')) || []).filter(get);
+} catch {}
+phrases.forEach(p => { if (p.sit === 'At the pharmacy') p.place = 'Health'; });
+// Phrases for today. A saved phrase comes back after 1, 3, 7, 14, then 30 days. Nothing counts missed days.
+const gaps = [1, 3, 7, 14, 30];
+let review = {}, shift = 0, todayQ = []; // shift: the mockup's "pretend it is tomorrow"
+const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + shift;
+const syncReview = due => {
+  saved.forEach(i => review[i] ??= {step: 0, due});
+  Object.keys(review).forEach(i => { if (!saved.includes(+i)) delete review[i]; });
+};
+const dueNow = () => ready().filter(p => review[p.id]?.due <= day()).sort((a, b) => review[a.id].due - review[b.id].due).slice(0, 3);
+let sayOff = false;
+try {
+  review = JSON.parse(localStorage.getItem('sv-review')) || {};
+  sayOff = localStorage.getItem('sv-say') === 'off';
+} catch {}
+syncReview(day()); // phrases saved before this feature are ready at once
+const store = () => { syncReview(day() + 1); try { localStorage.setItem('sv-review', JSON.stringify(review)); localStorage.setItem('sv-say', sayOff ? 'off' : ''); localStorage.setItem('sv-places', JSON.stringify(mine)); localStorage.setItem('sv-saved', JSON.stringify(saved)); localStorage.setItem('sv-own', JSON.stringify(phrases.filter(p => p.own))); } catch {} };
+const say = t => { toast.textContent = t; clearTimeout(timer); timer = setTimeout(() => toast.textContent = '', 4500); };
+
+const synth = window.speechSynthesis;
+if (synth) synth.getVoices();
+function play(text, slow) {
+  const voice = synth && synth.getVoices().find(v => /^sv/i.test(v.lang));
+  if (!voice) return say('This device has no Swedish voice. The real app would play a recording here.');
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.rate = slow ? .55 : .95;
+  moaHear(u);
+  synth.speak(u);
+}
+
+const row = p => `<button class="row" data-go="phrase" data-a="${p.id}">${esc(p.en)}${p.sv ? `<span lang="sv">${esc(p.sv)}</span>` : '<span>Swedish not added yet</span>'}${p.own ? '<span class="mine">My sentence</span>' : ''}</button>`;
+const list = ps => `<div class="list">${ps.map(row).join('')}</div>`;
+// Swappable words, keyed by the Swedish sentence: English frame | Swedish frame | sounds-like frame, then the words.
+// The first word gives the original sentence.
+const swaps = Object.fromEntries(Object.entries({
+'Var hittar jag mjölk?': `Where can I find {}?|Var hittar jag {}?|vahr HIT-ar yah {}
+milk|mjölk|myulk
+bread|bröd|brurd
+eggs|ägg|egg
+rice|ris|rees
+nappies|blöjor|BLUR-yor`,
+'Kan jag få en påse?': `Can I have {}?|Kan jag få {}?|kahn yah foh {}
+a bag|en påse|en POH-seh
+a fork|en gaffel|en GAF-el
+a receipt|ett kvitto|ett KVIT-oh
+a little help|lite hjälp|LEE-teh yelp`,
+'Kan jag betala med kort?': `Can I pay {}?|Kan jag betala med {}?|kahn yah beh-TAH-lah may {}
+by card|kort|koort
+with cash|kontanter|kon-TAN-ter
+with Swish|Swish|swish`,
+'Har du något mot hosta?': `Do you have something for {}?|Har du något mot {}?|hahr doo NOH-got moot {}
+a cough|hosta|HOOS-tah
+a sore throat|ont i halsen|oont ee HAL-sen
+a fever|feber|FAY-ber
+allergies|allergi|ah-ler-SHEE`,
+'Jag ska hämta min son.': `I'm here to pick up {}.|Jag ska hämta {}.|yah skah HEM-tah {}
+my son|min son|min sohn
+my daughter|min dotter|min DOT-er
+my children|mina barn|MEE-nah bahrn`,
+'Ett bord för två, tack.': `A table for {}, please.|Ett bord för {}, tack.|ett boord fur {} tack
+two|två|tvoh
+three|tre|tray
+four|fyra|FEE-rah
+five|fem|fem`,
+'Ett glas vatten, tack.': `{}, please.|{}, tack.|{} tack
+A glass of water|Ett glas vatten|ett glahss VAT-en
+A cup of tea|En kopp te|en kop tay
+A beer|En öl|en url
+A juice|En juice|en yoos`,
+'Jag är allergisk mot nötter.': `I'm allergic to {}.|Jag är allergisk mot {}.|yah air ah-LEHR-gisk moot {}
+nuts|nötter|NUT-er
+milk|mjölk|myulk
+eggs|ägg|egg
+fish|fisk|fisk
+shellfish|skaldjur|SKAHL-yoor`,
+'Innehåller det här mjölk?': `Does this contain {}?|Innehåller det här {}?|IN-eh-hol-er deh hair {}
+milk|mjölk|myulk
+nuts|nötter|NUT-er
+eggs|ägg|egg
+gluten|gluten|GLOO-ten
+pork|fläsk|flesk`,
+'Går den här bussen till stationen?': `Does this bus go to {}?|Går den här bussen till {}?|gohr den hair BUSS-en till {}
+the station|stationen|sta-HWOO-nen
+the city centre|centrum|SEN-trum
+the hospital|sjukhuset|HWOOK-hoo-set
+the airport|flygplatsen|FLEEG-plats-en`,
+'Var är toaletten?': `Where is {}?|Var är {}?|vahr air {}
+the toilet|toaletten|too-ah-LET-en
+the exit|utgången|OOT-gong-en
+the lift|hissen|HISS-en
+the station|stationen|sta-HWOO-nen`,
+'Klockan sju ikväll.': `At {} tonight.|Klockan {} ikväll.|KLOCK-an {} ee-KVEL
+seven|sju|hwoo
+six|sex|sex
+eight|åtta|OT-ah`
+}).map(([sv, t]) => { const [frame, ...words] = t.split('\n').map(l => l.split('|')); return [sv, {frame, words}]; }));
+const swapOf = p => p.own ? null : swaps[p.sv];
+function variant(p, k) {
+  const s = swapOf(p);
+  if (!s || !+k) return p;
+  const [en, sv, say] = s.frame.map((f, i) => f.replace('{}', s.words[k][i]));
+  return {...p, en, sv, say, swapped: true};
+}
+// The sentence on screen, with any swapped word
+const cur = id => { const [name, a, k] = stack[stack.length - 1], p = get(id); return name === 'phrase' && +a === p.id ? variant(p, k) : p; };
+const sayLine = p => p.say && !sayOff ? `<p class="say">${esc(p.say)}</p>` : '';
+const todayBtn = () => { const n = dueNow().length; return n ? `<button class="btn wide" data-today style="margin-bottom:16px">Practise ${n === 1 ? 'a phrase' : n + ' phrases'} for today</button>` : ''; };
+const addBtn = '<button class="btn wide gap" data-go="edit">+ Add my own sentence</button>';
+const field = (id, label, hint, value, lang) => `<label class="field">${label}<small>${hint}</small><input class="search" id="${id}" lang="${lang}" maxlength="150" autocomplete="off" value="${esc(value || '')}"></label>`;
+const whereField = w => `<label class="field">Where I will use it<select class="search" id="where"><option value="">No place, just in Saved</option>${Object.keys(raw).map(p => `<optgroup label="${p}">${Object.keys(raw[p]).map(s => `<option value="${p}|${s}"${w === p + '|' + s ? ' selected' : ''}>${s}</option>`).join('')}</optgroup>`).join('')}${mine.length ? `<optgroup label="My places">${mine.map(m => `<option value="${m.id}|mine"${w === m.id + '|mine' ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>` : ''}</select></label>`;
+const ready =() => saved.map(get).filter(p => p.sv);
+const back = '<button class="back" data-back>← Back</button>';
+const title = t => `<h1 tabindex="-1">${t}</h1>`;
+const places = () => `<div class="list">${Object.keys(raw).map(p => `<button class="place" data-go="place" data-a="${p}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[p]}</svg>${p}</button>`).join('')}${mine.map(m => `<button class="place" data-go="custom" data-a="${m.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${pin}</svg><span>${esc(m.name)}</span></button>`).join('')}</div><div style="margin-top:10px"><button class="btn wide gap" data-go="placeForm">+ Add my own place</button>${addBtn}</div>`;
+const audio = id => `<button class="btn main" data-play="${id}">Play</button><button class="btn" data-slow="${id}">Play slowly</button>`;
+
+const screens = {
+  home: () => title('Where are you?') + '<input class="search" id="q" type="search" placeholder="Search, e.g. receipt" aria-label="Search phrases in English or Swedish">' + todayBtn() + '<div id="results">' + places() + '</div>',
+  place: p => back + title(p) + (p === 'Health' ? '<p class="gap">In an emergency, call <b>112</b>.</p>' : '') + `<div class="list">${Object.keys(raw[p]).map(s => `<button class="row" data-go="sit" data-a="${p}" data-b="${s}">${s}</button>`).join('')}</div>`,
+  sit: (p, s) => back + title(s) + list(phrases.filter(x => x.place === p && x.sit === s)) + `<div style="margin-top:10px"><button class="btn wide" data-go="edit" data-a="" data-b="${p}|${s}">+ Add my own sentence here</button></div>`,
+  custom: id => { const own = phrases.filter(p => p.place === id); return back + title(esc(placeName(id))) +
+    (own.length ? list(own) : '<p class="soft">No sentences here yet. Add the first one you need.</p>') +
+    `<div style="margin-top:14px"><button class="btn main wide gap" data-go="edit" data-a="" data-b="${id}|mine">+ Add my own sentence here</button><button class="btn wide" data-go="placeForm" data-a="${id}">Rename or delete this place</button></div>`; },
+  placeForm: id => back + title(id ? 'Edit my place' : 'Add my own place') +
+    field('pname', 'Name of the place', 'For example: Hairdresser, Library, Football', id ? placeName(id) : '', 'en').replace('maxlength="150"', 'maxlength="40"') +
+    `<button class="btn main wide gap" data-keepplace="${id || ''}">Save place</button>` +
+    (id ? `<button class="btn wide gap" data-delplace="${id}">Delete place</button><p class="soft">Its sentences stay in Saved.</p>` : ''),
+  phrase: (id, k) => { const p = variant(get(id), k), s = swapOf(get(id)), on = p.swapped ? phrases.some(x => x.own && x.sv === p.sv) : saved.includes(p.id); return back +
+    `<h1 tabindex="-1" style="font-size:20px;margin:0">${esc(p.en)}</h1>` + (!p.sv ? `<p class="soft" style="margin:12px 0 20px">Swedish not added yet. Ask someone you trust, then add it here.</p><button class="btn main wide" data-go="edit" data-a="${p.id}">Add the Swedish</button>` : `<p class="sv" lang="sv">${esc(p.sv)}</p>${sayLine(p)}${p.say ? `<button class="link" data-say>${sayOff ? 'Show' : 'Hide'} how it sounds</button>` : ''}
+    <div class="acts">${audio(p.id)}<button class="btn" data-show="${p.id}">Show to someone</button>${p.own ? `<button class="btn" data-go="edit" data-a="${p.id}">Edit</button>` : p.swapped ? `<button class="btn" data-keepswap aria-pressed="${on}">${on ? '★ Saved' : '☆ Save'}</button>` : `<button class="btn" data-save="${p.id}" aria-pressed="${on}">${on ? '★ Saved' : '☆ Save'}</button>`}</div>` + (s ? `<div class="swap" role="group" aria-label="Swap a word"><p class="soft">Swap a word</p>${s.words.map((w, i) => `<button class="chip" data-swap="${i}" aria-pressed="${i === (+k || 0)}">${w[0]}</button>`).join('')}</div>` : '')) +
+    (p.hear && !p.swapped ? `<div class="hear"><p class="soft">You may hear</p><b lang="sv">${p.hear}</b><p>${p.hearEn}</p></div>` : ''); },
+  saved: () => title('Saved phrases') + addBtn + (saved.length
+    ? (ready().length ? '<button class="btn main wide" data-practice style="margin-bottom:16px">Practise these</button>' : '') + list(saved.map(get)) + (ready().length ? '<button class="link demo" data-tomorrow>Mockup only: pretend it is tomorrow</button>' : '')
+    : '<p class="soft">Nothing saved yet. Open a phrase and tap Save to keep it here.</p>'),
+  today: shown => { const p = get(todayQ[0]); return back + (!p
+    ? title('That is all for today') + '<p class="soft">Come back whenever it suits you. Your phrases will wait.</p>'
+    : `<p class="soft">Say this in Swedish</p>` + title(esc(p.en)) + (shown
+    ? `<p class="sv" lang="sv">${esc(p.sv)}</p>${sayLine(p)}<div class="acts">${audio(p.id)}</div><button class="btn main wide gap" data-rate="1">I remembered it</button><button class="btn wide" data-rate="0">Show me again tomorrow</button>`
+    : '<button class="btn main wide" data-reveal>Show the answer</button>')); },
+  practice: shown => { const ps = ready(), p = ps[practice % ps.length]; return back +
+    `<p class="soft">Say this in Swedish</p>` + title(esc(p.en)) + (shown
+    ? `<p class="sv" lang="sv">${esc(p.sv)}</p>${sayLine(p)}<div class="acts">${audio(p.id)}</div><button class="btn wide" data-next>${ps.length > 1 ? 'Next phrase' : 'Try again'}</button>`
+    : '<button class="btn main wide" data-reveal>Show the answer</button>'); },
+  edit: (id, where) => { const p = get(id || NaN) || {}; return back + title(p.id ? 'Edit my sentence' : 'Add my own sentence') +
+    field('en', 'What I want to say', 'In English', p.en, 'en') +
+    field('sv', 'In Swedish', 'You can leave this empty and add it later', p.sv, 'sv') +
+    field('say', 'How it sounds', 'Optional. Spell it your own way', p.say, 'en') + whereField(where || p.place + '|' + p.sit) +
+    `<button class="btn main wide gap" data-keep="${p.id || ''}">Save sentence</button>` +
+    (p.id ? `<button class="btn wide" data-del="${p.id}">Delete</button>` : ''); },
+  help: () => title('Stuck? Say one of these') + list(phrases.filter(p => p.place === 'Help'))
+};
+function render(focus = true) {
+  const [name, ...args] = stack[stack.length - 1];
+  main.innerHTML = screens[name](...args);
+  main.scrollTop = 0;
+  document.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === stack[0][0] ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  moaPlace();
+  if (focus) main.querySelector('h1').focus({preventScroll: true});
+}
+function closeShow() {
+  const id = show.dataset.id;
+  show.innerHTML = '';
+  main.inert = document.querySelector('nav').inert = false;
+  main.querySelector(`[data-show="${id}"]`)?.focus();
+}
+$('phone').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { stack = [[d.tab]]; render(); }
+  else if (d.go) { stack.push([d.go, d.a, d.b]); render(); }
+  else if ('back' in d) { stack.pop(); render(); }
+  else if (d.play) play(cur(d.play).sv);
+  else if (d.slow) play(cur(d.slow).sv, true);
+  else if (d.save) {
+    const id = +d.save;
+    saved = saved.includes(id) ? saved.filter(i => i !== id) : [...saved, id];
+    store(); render(false); main.querySelector('[data-save]').focus();
+    moaSaved(saved.includes(id));
+  }
+  else if (d.show) {
+    const p = cur(d.show);
+    show.dataset.id = p.id;
+    show.innerHTML = `<section class="show" role="dialog" aria-modal="true" aria-label="Show to someone"><div><strong lang="sv">${esc(p.sv)}</strong><p>${esc(p.en)}</p></div><button class="btn" data-close>Close</button></section>`;
+    main.inert = document.querySelector('nav').inert = true;
+    show.querySelector('button').focus();
+  }
+  else if ('close' in d) closeShow();
+  else if ('keep' in d) {
+    const [en, sv, sound] = ['en', 'sv', 'say'].map(i => $(i).value.trim());
+    if (!en) { say('Write what you want to say in English first.'); return $('en').focus(); }
+    const [place, sit] = ($('where').value || 'My own|').split('|'), isNew = !d.keep;
+    let p = get(d.keep || NaN);
+    if (!p) { p = {id: Date.now(), own: true}; phrases.push(p); saved.unshift(p.id); }
+    Object.assign(p, {en, sv, say: sound, place, sit});
+    store(); stack = isNew && sit ? [['home'], ...(raw[place] ? [['place', place], ['sit', place, sit]] : [['custom', place]]), ['phrase', p.id]] : [['saved'], ['phrase', p.id]]; render();
+  }
+  else if ('keepplace' in d) {
+    const name = $('pname').value.trim();
+    if (!name) { say('Give the place a name first.'); return $('pname').focus(); }
+    let m = mine.find(m => m.id === d.keepplace);
+    if (!m) mine.push(m = {id: 'c' + Date.now()});
+    m.name = name;
+    store(); stack = [['home'], ['custom', m.id]]; render();
+  }
+  else if (d.delplace) {
+    if (!d.sure) { d.sure = 1; b.textContent = 'Tap again to delete'; return; }
+    phrases.forEach(p => { if (p.place === d.delplace) { p.place = 'My own'; p.sit = ''; } });
+    mine = mine.filter(m => m.id !== d.delplace);
+    store(); stack = [['home']]; render();
+  }
+  else if (d.del) {
+    if (!d.sure) { d.sure = 1; b.textContent = 'Tap again to delete'; return; }
+    phrases.splice(phrases.indexOf(get(d.del)), 1);
+    saved = saved.filter(i => i !== +d.del);
+    store(); stack = [['saved']]; render();
+  }
+  else if ('practice' in d) { practice = 0; stack.push(['practice']); render(); }
+  else if ('reveal' in d) { stack[stack.length - 1] = [stack[stack.length - 1][0], true]; render(); }
+  else if ('today' in d) { todayQ = dueNow().map(p => p.id); stack.push(['today']); render(); }
+  else if (d.rate) {
+    const r = review[todayQ.shift()];
+    r.step = +d.rate ? Math.min(r.step + 1, gaps.length - 1) : 0;
+    r.due = day() + gaps[r.step];
+    store(); stack[stack.length - 1] = ['today']; render();
+  }
+  else if (d.swap) {
+    stack[stack.length - 1] = ['phrase', stack[stack.length - 1][1], d.swap];
+    const y = main.scrollTop;
+    render(false); main.scrollTop = y;
+    main.querySelector(`[data-swap="${d.swap}"]`).focus({preventScroll: true});
+  }
+  else if ('keepswap' in d) {
+    const p = cur(stack[stack.length - 1][1]);
+    if (phrases.some(x => x.own && x.sv === p.sv)) return say('Already in Saved.');
+    const own = {id: Date.now(), own: true, place: 'My own', sit: '', en: p.en, sv: p.sv, say: p.say};
+    phrases.push(own); saved.unshift(own.id);
+    store(); render(false); main.querySelector('[data-keepswap]').focus();
+    moaSaved(true);
+  }
+  else if ('say' in d) { sayOff = !sayOff; store(); render(false); main.querySelector('[data-say]').focus(); }
+  else if ('tomorrow' in d) { shift++; say('It is now a day later. Open Phrases to see what is ready.'); }
+  else if ('next' in d) { practice++; stack[stack.length - 1] = ['practice']; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && show.innerHTML) closeShow(); });
+main.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  const q = e.target.value.trim().toLowerCase();
+  const hits = phrases.filter(p => (p.en + ' ' + p.sv + ' ' + placeName(p.place) + ' ' + p.sit).toLowerCase().includes(q));
+  $('results').innerHTML = !q ? places() : hits.length ? list(hits) : '<p class="soft">No phrase found. Try one simple word, like "bus" or "pay". Or add it yourself:</p><br>' + addBtn;
+});
+const MOA_SRC = 'https://cdn.jsdelivr.net/npm/@rive-app/canvas-single@2.61.0/rive.js', MOA_SRI = 'sha384-pr82xWJ4+UoTIXRpiryHikqTHfNcmO75A6y/l2Qrcq6DkgNEyAN78PvQiRIFgp3a';
+const MOA_RIV = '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';
+// Moa, the guide. One canvas and one Rive instance for the whole page, moved into each new screen.
+// Nothing here shows until the file has loaded, so a blocked runtime leaves no gap.
+const moaReduced = matchMedia('(prefers-reduced-motion: reduce)');
+let moaMove = ''; // 'on' or 'off' once the user has chosen; until then the device setting decides
+try { moaMove = localStorage.getItem('sv-moa-move') || ''; } catch {}
+const moaStill = () => moaMove ? moaMove === 'off' : moaReduced.matches;
+const moaCanvas = document.createElement('canvas');
+moaCanvas.width = moaCanvas.height = Math.round(88 * Math.max(devicePixelRatio || 1, 1));
+let moa, moaVm, moaHidden = false, moaWaved = false, moaRest = 0, moaTimer, moaUtterance;
+try { moaHidden = localStorage.getItem('sv-moa') === 'hidden'; } catch {}
+
+function moaMood(mood, then, ms) {
+  clearTimeout(moaTimer);
+  if (!moaVm) return;
+  moaVm.number('mood').value = mood;
+  if (ms) moaTimer = setTimeout(() => moaVm.number('mood').value = then, ms);
+}
+const moaTalk = on => { if (moaVm) moaVm.boolean('talking').value = on; };
+function moaHear(u) {
+  moaTalk(false); // play() has just cancelled whatever was speaking
+  moaUtterance = u; // also keeps Chrome from dropping the end event with the object
+  u.onstart = () => { if (moaUtterance === u) moaTalk(true); };
+  u.onend = u.onerror = () => { if (moaUtterance === u) moaTalk(false); };
+}
+const moaSaved = on => { if (on) moaMood(3, moaRest, 1800); };
+
+function moaRun() {
+  if (!moa) return;
+  if (!moaCanvas.isConnected) return moa.stopRendering();
+  if (moaStill()) { moa.pause(); moa.stopRendering(); moa.drawFrame(); }
+  else { moa.play('Main'); moa.startRendering(); }
+}
+moaReduced.addEventListener('change', moaRun);
+
+function moaPlace() {
+  if (!moa) return;
+  const [name, arg] = stack[stack.length - 1];
+  if (name === 'saved') main.insertAdjacentHTML('beforeend', `<button class="btn wide moa-toggle" data-moa>${moaHidden ? 'Show' : 'Hide'} Moa</button>${moaHidden ? '' : `<button class="btn wide moa-toggle" data-moamove>${moaStill() ? 'Make Moa move' : 'Keep Moa still'}</button>`}`);
+  moaCanvas.remove();
+  const line = name === 'help' ? 'No rush. You can also open a phrase and show it.'
+    : name === 'saved' && !saved.length ? 'Save one you need. We can take them one at a time.'
+    : name === 'custom' && !phrases.some(p => p.place === arg) ? 'A new place! One sentence is a good start.'
+    : '';
+  // The element Moa floats in front of, per screen
+  const before = name === 'home' ? 'h1' : name === 'phrase' ? '.sv' : name === 'practice' ? 'p.soft' : name === 'today' ? (todayQ.length ? 'p.soft' : 'h1') : '';
+  const at = line ? main.querySelector(name === 'help' ? '.list' : 'p.soft') : before && main.querySelector(before);
+  if (!moaHidden && at) {
+    const slot = document.createElement('div');
+    slot.className = 'moa';
+    slot.setAttribute('aria-hidden', 'true');
+    slot.append(moaCanvas);
+    if (line) {
+      const box = document.createElement('div'), p = document.createElement('p');
+      box.className = 'moa-say';
+      p.textContent = line;
+      box.append(slot, p);
+      // Help: above the phrases. Empty screens: under the text that says they are empty.
+      at[name === 'help' ? 'before' : 'after'](box);
+    } else at.before(slot);
+    moaRest = name === 'practice' || name === 'today' && todayQ.length ? (arg ? 3 : 2) : name === 'today' ? 3 : 0;
+    if (name === 'home' && !moaWaved) { moaWaved = true; moaMood(1, 0, 3000); }
+    else moaMood(moaRest);
+  } else { moaRest = 0; moaMood(0); }
+  moaRun();
+}
+
+main.addEventListener('click', e => {
+  if (e.target.closest('[data-moamove]')) {
+    moaMove = moaStill() ? 'on' : 'off';
+    try { localStorage.setItem('sv-moa-move', moaMove); } catch {}
+    if (moaMove === 'on') moaWaved = false; // wave on the next visit to the first screen
+    render(false);
+    return main.querySelector('[data-moamove]').focus();
+  }
+  if (!e.target.closest('[data-moa]')) return;
+  moaHidden = !moaHidden;
+  try { localStorage.setItem('sv-moa', moaHidden ? 'hidden' : ''); } catch {}
+  render(false);
+  main.querySelector('[data-moa]').focus();
+});
+
+function moaStart() {
+  try {
+    const bytes = Uint8Array.from(atob(MOA_RIV), c => c.charCodeAt(0));
+    const r = new rive.Rive({
+      buffer: bytes.buffer, canvas: moaCanvas, artboard: 'Moa', stateMachine: 'Main',
+      autoBind: true, autoplay: !moaStill(),
+      onLoad: () => {
+        const vm = r.viewModelInstance;
+        if (!vm || !vm.number('mood') || !vm.boolean('talking')) return r.cleanup();
+        moa = r; moaVm = vm;
+        const focused = document.activeElement;
+        moaPlace();
+        if (focused !== document.activeElement) focused.focus({preventScroll: true});
+      }
+    });
+  } catch {} // no Moa; the phrasebook carries on
+}
+if (MOA_RIV) {
+  const s = document.createElement('script');
+  s.src = MOA_SRC; s.integrity = MOA_SRI; s.crossOrigin = 'anonymous';
+  s.onload = moaStart;
+  document.head.append(s);
+}
+render(false);
+</script>
+</body>
+</html>
